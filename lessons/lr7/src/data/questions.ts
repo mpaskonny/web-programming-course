@@ -3,6 +3,7 @@ import { Question } from '../types/quiz';
 export const mockQuestions: Question[] = [
   {
     id: 1,
+    type: 'multiple-select',
     question: "Что выведет console.log(typeof null)?",
     options: ["null", "undefined", "object", "number"],
     correctAnswer: 2,
@@ -10,6 +11,7 @@ export const mockQuestions: Question[] = [
   },
   {
     id: 2,
+    type: 'multiple-select',
     question: "Какой метод НЕ изменяет исходный массив?",
     options: ["push()", "pop()", "map()", "sort()"],
     correctAnswer: 2,
@@ -17,6 +19,7 @@ export const mockQuestions: Question[] = [
   },
   {
     id: 3,
+    type: 'multiple-select',
     question: "Что такое замыкание (closure)?",
     options: [
       "Функция внутри функции",
@@ -29,6 +32,7 @@ export const mockQuestions: Question[] = [
   },
   {
     id: 4,
+    type: 'multiple-select',
     question: "Чему равно '2' + 2?",
     options: ["'22'", "4", "NaN", "Error"],
     correctAnswer: 0,
@@ -36,6 +40,7 @@ export const mockQuestions: Question[] = [
   },
   {
     id: 5,
+    type: 'multiple-select',
     question: "Что выведет console.log([] == ![])?",
     options: ["true", "false", "undefined", "Error"],
     correctAnswer: 0,

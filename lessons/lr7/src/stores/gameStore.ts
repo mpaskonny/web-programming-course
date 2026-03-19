@@ -32,7 +32,7 @@ class GameStore {
       questionId: q.id,
       selectedAnswers: [...this.selectedAnswers],
       isCorrect: false,
-      points: 0
+      pointsEarned: 0 
     });
   }
 
@@ -53,7 +53,7 @@ class GameStore {
     if (!last) return;
 
     last.isCorrect = isCorrect;
-    last.points = points;
+    last.pointsEarned = points;  
 
     this.score += points;
   }
@@ -88,14 +88,35 @@ class GameStore {
     const q = this.questions[this.currentQuestionIndex];
     if (!q) return null;
 
-    return {
+    const questionData = q as any;
+    
+   
+    const type = questionData.type === 'essay' ? 'essay' : 'multiple-select';
+    
+    
+    const baseQuestion = {
       id: q.id,
-      type: (q as any).type ?? "choice",
-      question: (q as any).question ?? (q as any).text ?? "",
-      options: q.options ?? [],
-      correctAnswer: -1,
-      difficulty: (q as any).difficulty ?? "easy"
+      type,
+      question: questionData.question || questionData.text || "",
+      difficulty: questionData.difficulty || "medium",
+      maxPoints: questionData.maxPoints || 10
     };
+
+    
+    if (type === 'multiple-select') {
+      return {
+        ...baseQuestion,
+        options: q.options || [],
+        correctAnswer: questionData.correctAnswer ?? -1
+      } as Question;
+    }
+    
+    
+    return {
+      ...baseQuestion,
+      minLength: questionData.minLength || 100,
+      maxLength: questionData.maxLength || 1000
+    } as Question;
   }
 
   get progress(): number {

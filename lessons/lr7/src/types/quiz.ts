@@ -1,14 +1,28 @@
-import type { QuestionType } from "../../generated/api/quizBattleAPI.schemas";
-
 export interface Question {
-  id: string | number;
-  question: string;
-  options: string[];
-  correctAnswer: number;
-  difficulty: 'easy' | 'medium' | 'hard';
-  type: QuestionType
+  id: string | number
+  type: 'multiple-select' | 'essay'
+  question: string
+  options?: string[]
+  correctAnswer: number
+  difficulty: 'easy' | 'medium' | 'hard'
+  minLength?: number
+  maxLength?: number
+  maxPoints?: number  // ДОБАВЛЕНО
 }
+
+export interface QuestionResponse {
+  id: string | number
+  type: 'multiple-select' | 'essay'
+  question: string
+  options?: string[]
+  difficulty: 'easy' | 'medium' | 'hard'
+  minLength?: number
+  maxLength?: number
+  maxPoints?: number
+}
+
 export interface Answer {
+  pointsEarned?: number;
   questionId: string | number;
   selectedAnswers: number[];
   isCorrect: boolean;
