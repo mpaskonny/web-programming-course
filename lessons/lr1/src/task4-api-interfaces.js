@@ -195,4 +195,4 @@ async function exampleUsage() {
 }
 
 // Раскомментируйте для тестирования (не будет работать без реального API)
-// exampleUsage();
+exampleUsage();
