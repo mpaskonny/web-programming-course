@@ -1,25 +1,31 @@
 import { Hono } from 'hono';
-import { sign } from 'hono/jwt';  // <-- встроено в hono
+import { jwt, sign } from 'hono/jwt';
 import { z } from 'zod';
 import { GitHubCallbackSchema } from '../utils/validation.js';
 
+type JwtPayload = {
+  userId: string;
+  email: string;
+  role: string;
+  exp: number;
+};
+
 const auth = new Hono();
 
+// POST /api/auth/github/callback
 auth.post('/github/callback', async (c) => {
   try {
     const body = await c.req.json();
     const { code } = GitHubCallbackSchema.parse(body);
 
-    // Заглушка для тестирования без реального GitHub OAuth
     if (code.startsWith('test_')) {
-      // Создаем JWT токен с фиктивными данными пользователя
-      const payload = {
+      const payload: JwtPayload = {
         userId: 'mock-id',
         email: 'test@example.com',
         role: 'student',
-        exp: Math.floor(Date.now() / 1000) + 60 * 60 * 24 * 7, 
+        exp: Math.floor(Date.now() / 1000) + 60 * 60 * 24 * 7,
       };
-      const token = await sign(payload, process.env.JWT_SECRET!);
+      const token = await sign(payload, process.env.JWT_SECRET!, 'HS256');
 
       return c.json({
         token,
@@ -32,7 +38,6 @@ auth.post('/github/callback', async (c) => {
       });
     }
 
-    // Реальная реализация GitHub OAuth будет здесь, но для учебных целей мы возвращаем заглушку
     return c.json({ error: 'Real GitHub OAuth not implemented' }, 501);
   } catch (error) {
     if (error instanceof z.ZodError) {
@@ -42,5 +47,24 @@ auth.post('/github/callback', async (c) => {
     return c.json({ error: 'Internal server error' }, 500);
   }
 });
+
+// GET /api/auth/me
+auth.get('/me', 
+  jwt({
+    secret: process.env.JWT_SECRET!,
+    alg: 'HS256',
+  }),
+  (c) => {
+    const payload = c.get('jwtPayload') as JwtPayload;
+    
+    return c.json({
+      user: {
+        id: payload.userId,
+        email: payload.email,
+        role: payload.role,
+      },
+    });
+  }
+);
 
 export default auth;
