@@ -1,11 +1,15 @@
 import { serve } from '@hono/node-server'
 import { Hono } from 'hono'
+import authRoutes from './routes/auth.js'
+import 'dotenv/config';
 
 const app = new Hono()
 
 app.get('/health', (c) => {
   return c.json({ status: 'ok' })
 })
+
+app.route('/api/auth', authRoutes)
 
 serve({
   fetch: app.fetch,
