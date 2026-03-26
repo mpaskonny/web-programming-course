@@ -2,6 +2,9 @@ import { Hono } from 'hono';
 import { jwt, sign } from 'hono/jwt';
 import { z } from 'zod';
 import { GitHubCallbackSchema } from '../utils/validation.js';
+import { prisma } from '../db/client.js';
+
+const JWT_SECRET = process.env.JWT_SECRET || 'fallback-secret';
 
 type JwtPayload = {
   userId: string;
@@ -12,30 +15,35 @@ type JwtPayload = {
 
 const auth = new Hono();
 
-// POST /api/auth/github/callback
 auth.post('/github/callback', async (c) => {
   try {
     const body = await c.req.json();
     const { code } = GitHubCallbackSchema.parse(body);
 
     if (code.startsWith('test_')) {
-      const payload: JwtPayload = {
-        userId: 'mock-id',
-        email: 'test@example.com',
-        role: 'student',
-        exp: Math.floor(Date.now() / 1000) + 60 * 60 * 24 * 7,
-      };
-      const token = await sign(payload, process.env.JWT_SECRET!, 'HS256');
-
-      return c.json({
-        token,
-        user: {
-          id: 'mock-id',
-          email: 'test@example.com',
+      // UPSERT: ищем по githubId, создаём или обновляем
+      const user = await prisma.user.upsert({
+        where: { githubId: code },
+        update: {
+          email: `test_${code}@example.com`,
+          name: 'Test User',
+        },
+        create: {
+          email: `test_${code}@example.com`,
           name: 'Test User',
           githubId: code,
         },
       });
+      // Генерируем JWT для тестового пользователя
+      const payload: JwtPayload = {
+        userId: user.id,
+        email: user.email,
+        role: 'student',
+        exp: Math.floor(Date.now() / 1000) + 60 * 60 * 24 * 7,
+      };
+      const token = await sign(payload, JWT_SECRET, 'HS256');
+
+      return c.json({ token, user });
     }
 
     return c.json({ error: 'Real GitHub OAuth not implemented' }, 501);
@@ -47,23 +55,24 @@ auth.post('/github/callback', async (c) => {
     return c.json({ error: 'Internal server error' }, 500);
   }
 });
-
-// GET /api/auth/me
-auth.get('/me', 
+// Защищённый маршрут для получения информации о текущем пользователе
+auth.get('/me',
   jwt({
-    secret: process.env.JWT_SECRET!,
+    secret: JWT_SECRET,
     alg: 'HS256',
   }),
-  (c) => {
+  async (c) => {
     const payload = c.get('jwtPayload') as JwtPayload;
-    
-    return c.json({
-      user: {
-        id: payload.userId,
-        email: payload.email,
-        role: payload.role,
-      },
+    // Ищем пользователя по ID из JWT
+    const user = await prisma.user.findUnique({
+      where: { id: payload.userId },
     });
+
+    if (!user) {
+      return c.json({ error: 'User not found' }, 404);
+    }
+
+    return c.json({ user });
   }
 );
 
