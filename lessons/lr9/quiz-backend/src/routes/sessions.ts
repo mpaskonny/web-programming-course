@@ -3,6 +3,7 @@ import { jwt } from 'hono/jwt';
 import { z } from 'zod';
 import { sessionService } from '../services/sessionService.js';
 import { CreateSessionSchema, SubmitAnswerSchema } from '../utils/validation.js';
+import { prisma } from '../db/client.js';
 
 const sessions = new Hono();
 
@@ -11,9 +12,6 @@ const authMiddleware = jwt({
   alg: 'HS256',
 });
 
-sessions.get('/test', (c) => {
-  return c.json({ message: 'sessions route works!' });
-});
 
 // POST /api/sessions - создать сессию
 sessions.post('/', authMiddleware, async (c) => {
@@ -77,13 +75,46 @@ sessions.post('/:id/submit', authMiddleware, async (c) => {
   }
 });
 
-// GET /api/sessions/:id - получить сессию
+// GET /api/sessions/:id - оптимизированный запрос
 sessions.get('/:id', authMiddleware, async (c) => {
   const payload = c.get('jwtPayload') as { userId: string };
   const sessionId = c.req.param('id');
 
   try {
-    const session = await sessionService.getSession(sessionId, payload.userId);
+    const session = await prisma.session.findUnique({
+      where: { id: sessionId, userId: payload.userId },
+      select: {
+        id: true,
+        status: true,
+        score: true,
+        startedAt: true,
+        expiresAt: true,
+        completedAt: true,
+        answers: {
+          select: {
+            id: true,
+            questionId: true,
+            userAnswer: true,
+            score: true,
+            isCorrect: true,
+            createdAt: true,
+            question: {
+              select: {
+                id: true,
+                text: true,
+                type: true,
+                points: true,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (!session) {
+      return c.json({ error: 'Session not found' }, 404);
+    }
+
     return c.json({ session });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unknown error';

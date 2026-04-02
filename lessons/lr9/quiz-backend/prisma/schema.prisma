@@ -62,6 +62,7 @@ model Session {
   @@index([userId])
   @@index([status])
   @@index([userId, status])
+  @@index([expiresAt])
 }
 
 model Answer {
@@ -79,4 +80,5 @@ model Answer {
   @@unique([sessionId, questionId]) // один ответ на вопрос в сессии
   @@index([sessionId])
   @@index([questionId])
+  @@index([score])
 }
