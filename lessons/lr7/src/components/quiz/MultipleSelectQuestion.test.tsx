@@ -34,6 +34,7 @@ describe('MultipleSelectQuestion', () => {
     );
 
     const buttons = screen.getAllByRole('button');
+
     expect(buttons[0]).toHaveTextContent('A');
     expect(buttons[1]).toHaveTextContent('B');
     expect(buttons[2]).toHaveTextContent('C');
@@ -58,7 +59,8 @@ describe('MultipleSelectQuestion', () => {
   });
 
   it('calls onToggleAnswer with correct index when clicked', async () => {
-    const handleToggle = vi.fn();
+    
+    const handleToggle = vi.fn(); 
     render(
       <MultipleSelectQuestion
         options={options}

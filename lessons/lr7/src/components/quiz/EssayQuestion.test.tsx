@@ -71,9 +71,9 @@ describe('EssayQuestion', () => {
         theme={theme}
       />
     );
-
     const user = userEvent.setup();
     const textarea = screen.getByRole('textbox');
+    
     await user.type(textarea, 'New text');
 
     expect(handleChange).toHaveBeenCalled();
@@ -107,6 +107,7 @@ describe('EssayQuestion', () => {
     );
 
     const counter = screen.getByText(/Символов: 5/);
+
     expect(counter.className).toContain('text-red-500');
   });
 
@@ -122,6 +123,7 @@ describe('EssayQuestion', () => {
     );
 
     const counter = screen.getByText(/Символов: \d+/);
+
     expect(counter.className).toContain('text-gray-500');
   });
 });

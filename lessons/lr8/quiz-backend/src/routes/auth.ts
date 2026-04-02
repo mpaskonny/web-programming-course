@@ -15,6 +15,7 @@ type JwtPayload = {
 
 const auth = new Hono();
 
+// callback - вход пользователя
 auth.post('/github/callback', async (c) => {
   try {
     const body = await c.req.json();
@@ -55,15 +56,16 @@ auth.post('/github/callback', async (c) => {
     return c.json({ error: 'Internal server error' }, 500);
   }
 });
-// Защищённый маршрут для получения информации о текущем пользователе
+// get me - получить свои данные
 auth.get('/me',
+  // проверка токена
   jwt({
     secret: JWT_SECRET,
     alg: 'HS256',
   }),
   async (c) => {
-    const payload = c.get('jwtPayload') as JwtPayload;
-    // Ищем пользователя по ID из JWT
+    const payload = c.get('jwtPayload') as JwtPayload; // из токена достаем userid
+    // Ищем пользователя по id
     const user = await prisma.user.findUnique({
       where: { id: payload.userId },
     });
