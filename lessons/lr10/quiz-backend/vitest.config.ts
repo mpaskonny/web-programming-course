@@ -2,17 +2,18 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   test: {
+    environment: 'node',        
     globals: true,
-    environment: 'jsdom',
-    setupFiles: './src/test/setup.ts',
+    include: ['src/**/*.test.ts'],  
     coverage: {
       provider: 'v8',
       reporter: ['text', 'html'],
+      include: ['src/**/*.ts'],      
       exclude: [
         'node_modules/',
         'src/test/',
-        '**/*.test.{ts,tsx}',
-        '**/*.spec.{ts,tsx}',
+        '**/*.test.ts',
+        '**/*.spec.ts',
       ],
     },
   },

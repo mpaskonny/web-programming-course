@@ -2,12 +2,15 @@
   "name": "quiz-backend",
   "type": "module",
   "scripts": {
-    "dev": "tsx watch src/index.ts",
-    "build": "tsc",
-    "start": "node dist/index.js",
-    "test": "vitest",
-    "test:coverage": "vitest --coverage"
-  },
+  "dev": "tsx watch src/index.ts",
+  "build": "tsc",
+  "start": "node dist/index.js",
+  "test": "vitest run \"src/**/*.{unit,feature}.test.ts\"",
+  "test:unit": "vitest run \"src/**/*.unit.test.ts\"",
+  "test:feature": "vitest run \"src/**/*.feature.test.ts\"",
+  "test:watch": "vitest",
+  "test:coverage": "vitest run --coverage"
+},
   "dependencies": {
     "@hono/node-server": "^1.19.11",
     "@prisma/client": "^6.19.2",
@@ -26,6 +29,7 @@
     "jsdom": "^29.0.1",
     "tsx": "^4.7.1",
     "typescript": "^5.8.3",
-    "vitest": "^4.1.2"
+    "vitest": "^4.1.2",
+    "vitest-mock-extended": "^3.1.1"
   }
 }
