@@ -1,7 +1,8 @@
 import { Hono } from 'hono';
 import { jwt } from 'hono/jwt';
+import { z } from 'zod';
 import { sessionService } from '../services/sessionService.js';
-
+import { CreateSessionSchema, SubmitAnswerSchema } from '../utils/validation.js';
 
 const sessions = new Hono();
 
@@ -17,12 +18,22 @@ sessions.get('/test', (c) => {
 // POST /api/sessions - создать сессию
 sessions.post('/', authMiddleware, async (c) => {
   const payload = c.get('jwtPayload') as { userId: string };
-  const { questionCount = 10 } = await c.req.json();
-
+  
   try {
+    const body = await c.req.json();
+    const { questionCount } = CreateSessionSchema.parse(body);
     const session = await sessionService.createSession(payload.userId, questionCount);
     return c.json({ session }, 201);
   } catch (error) {
+    if (error instanceof z.ZodError) {
+      return c.json({ 
+        error: 'Validation failed', 
+        details: error.issues.map((e: z.ZodIssue) => ({
+          path: e.path.join('.'),
+          message: e.message
+        }))
+      }, 400);
+    }
     const message = error instanceof Error ? error.message : 'Unknown error';
     return c.json({ error: message }, 400);
   }
@@ -32,12 +43,22 @@ sessions.post('/', authMiddleware, async (c) => {
 sessions.post('/:id/answers', authMiddleware, async (c) => {
   const payload = c.get('jwtPayload') as { userId: string };
   const sessionId = c.req.param('id');
-  const { questionId, userAnswer } = await c.req.json();
-
+  
   try {
+    const body = await c.req.json();
+    const { questionId, userAnswer } = SubmitAnswerSchema.parse(body);
     const answer = await sessionService.submitAnswer(sessionId, questionId, userAnswer);
     return c.json({ answer }, 201);
   } catch (error) {
+    if (error instanceof z.ZodError) {
+      return c.json({ 
+        error: 'Validation failed', 
+        details: error.issues.map((e: z.ZodIssue) => ({
+          path: e.path.join('.'),
+          message: e.message
+        }))
+      }, 400);
+    }
     const message = error instanceof Error ? error.message : 'Unknown error';
     return c.json({ error: message }, 400);
   }
